@@ -1,0 +1,1459 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Algorithm Visualization - Computer Graphics Project</title>
+    <style>
+        /* Global Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #005f73, #0a9396, #94d2bd);
+
+
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+            max-width: 1400px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+           color: #0b3d2e;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #764ba2;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        /* Menu Bar */
+        .menu-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .menu-item {
+background: linear-gradient(135deg, #d16ba5, #c777b9, #ba83ca, #aa8fd8, #9a9ae1, #8aa7ec);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .menu-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+             background: #764ba2;
+
+        }
+
+        .menu-item:active {
+            transform: translateY(0);
+        }
+
+        .menu-item.active {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        /* Canvas Container */
+        .canvas-wrapper {
+            background: #f5f5f5;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        canvas {
+            display: block;
+            margin: 0 auto;
+            border-radius: 10px;
+            background: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Control Panel */
+        .control-panel {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .control-button {
+            background: linear-gradient(135deg, #d16ba5, #c777b9, #ba83ca, #aa8fd8, #9a9ae1, #8aa7ec);
+
+
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .control-button:hover:not(:disabled) {
+            background: #764ba2;
+            transform: translateY(-2px);
+        }
+
+        .control-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .slider {
+            width: 150px;
+            height: 6px;
+            border-radius: 5px;
+            background: #ddd;
+            outline: none;
+            appearance: none;
+        }
+
+        .slider:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .slider::-webkit-slider-thumb {
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .slider:disabled::-webkit-slider-thumb {
+            cursor: not-allowed;
+        }
+
+        .slider::-webkit-slider-thumb:hover:not(:disabled) {
+            background: #764ba2;
+            transform: scale(1.2);
+        }
+
+        /* Info Panel */
+        .info-panel {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+
+        .info-panel h3 {
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .algorithm-description {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            backdrop-filter: blur(10px);
+            line-height: 1.6;
+        }
+
+        /* Search Input */
+        .search-input-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .search-input-container input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 2px solid #667eea;
+            border-radius: 6px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .search-input-container input:focus {
+            border-color: #764ba2;
+        }
+
+        .search-go {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .search-go:hover {
+            background: #764ba2;
+        }
+
+        /* Custom Array Input */
+        .custom-array-container {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            display: none;
+        }
+
+        .custom-array-container.active {
+            display: block;
+        }
+
+        .custom-array-container h4 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .input-group label {
+            font-weight: 600;
+            color: #2c3e50;
+            min-width: 120px;
+        }
+
+        .input-group input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 2px solid #667eea;
+            border-radius: 6px;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.3s;
+            min-width: 200px;
+        }
+
+        .input-group input:focus {
+            border-color: #764ba2;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .input-group input::placeholder {
+            color: #aaa;
+        }
+
+        .custom-array-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+
+        .toggle-custom {
+            background: #4ecdc4;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .toggle-custom:hover {
+            background: #45b8b0;
+            transform: translateY(-2px);
+        }
+
+        .info-text {
+            color: #764ba2;
+            font-size: 13px;
+            margin-top: 10px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 style="color: black;">🎨 SearchToSort</h1>
+
+        <!-- Menu Bar -->
+        <div class="menu-container">
+            <button class="menu-item" onclick="visualizer.setAlgorithm('bubble')">Bubble Sort</button>
+            <button class="menu-item" onclick="visualizer.setAlgorithm('selection')">Selection Sort</button>
+            <button class="menu-item" onclick="visualizer.setAlgorithm('insertion')">Insertion Sort</button>
+            <button class="menu-item" onclick="visualizer.setAlgorithm('merge')">Merge Sort</button>
+            <button class="menu-item" onclick="visualizer.setAlgorithm('quick')">Quick Sort</button>
+            <button class="menu-item" onclick="visualizer.setAlgorithm('linear')">Linear Search</button>
+            <button class="menu-item" onclick="visualizer.setAlgorithm('binary')">Binary Search</button>
+        </div>
+
+        <!-- Canvas Container -->
+        <div class="canvas-wrapper">
+            <!-- Control Panel -->
+            <div class="control-panel">
+                <button class="control-button" onclick="visualizer.generateNewArray()">Generate New Array</button>
+                <button class="control-button" onclick="visualizer.startVisualization()">▶ Start Visualization</button>
+                <button class="control-button" onclick="visualizer.pauseVisualization()">⏸ Pause</button>
+                <button class="control-button" onclick="visualizer.stopVisualization()">⏹ Stop</button>
+                
+                <div class="slider-container">
+                    <label>Speed:</label>
+                    <input type="range" class="slider" id="speedSlider" min="1" max="100" value="50" onchange="visualizer.setSpeed(this.value)">
+                </div>
+                
+                <div class="slider-container">
+                    <label>Array Size:</label>
+                    <input type="range" class="slider" id="sizeSlider" min="5" max="50" value="25" onchange="visualizer.setArraySize(this.value)">
+                </div>
+            </div>
+
+            <!-- Custom Array Input Section -->
+            <div class="custom-array-container" id="customArrayContainer">
+                <h4>📝 Enter Custom Array Elements</h4>
+                <div class="input-group">
+                    <label for="numElements">No. of Elements:</label>
+                    <input type="number" id="numElements" placeholder="Enter number of elements" min="2" max="50" value="10" onchange="visualizer.updateCustomInput()">
+                </div>
+                <div class="input-group">
+                    <label for="arrayElements">Array Elements:</label>
+                    <input type="text" id="arrayElements" placeholder="Enter numbers separated by comma (e.g., 10, 25, 5, 40)" oninput="visualizer.validateCustomInput()">
+                </div>
+                <div class="custom-array-buttons">
+                    <button class="toggle-custom" style="background: linear-gradient(135deg, #d16ba5, #c777b9, #ba83ca, #aa8fd8, #9a9ae1, #8aa7ec);" onclick="visualizer.applyCustomArray()">Apply Array</button>
+                    <button class="toggle-custom" onclick="visualizer.clearCustomArray()" style="background: #eb0a0a;">Clear</button>
+                </div>
+                <div class="info-text" id="customArrayInfo">
+                    💡 Tip: Separate numbers with commas and spaces.
+                </div>
+            </div>
+
+            <!-- Toggle Custom Input Button -->
+            <div style="text-align: center; margin-bottom: 15px;">
+                <button class="toggle-custom" style="background: linear-gradient(135deg, #d16ba5, #c777b9, #ba83ca, #aa8fd8, #9a9ae1, #8aa7ec);" onclick="visualizer.toggleCustomArray()" id="toggleCustomBtn">
+                    📝 Use Custom Array
+                </button>
+            </div>
+
+            <!-- Search Input (only visible for search algorithms) -->
+            <div class="search-input-container" id="searchContainer" style="display: none; justify-content: center;">
+                <label style="font-weight: 600; color: #667eea;">Search Target:</label>
+                <input type="number" id="searchTarget" placeholder="Enter number to search" min="1" max="100">
+                <button class="search-go" onclick="visualizer.performSearch()">Go</button>
+            </div>
+
+            <!-- Canvas -->
+            <canvas id="canvas" width="1200" height="500"></canvas>
+        </div>
+
+        <!-- Info Panel -->
+        <div class="info-panel">
+            <h3 id="currentAlgorithm">Select an Algorithm</h3>
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-label">Comparisons</div>
+                    <div class="stat-value" id="comparisons">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Swaps</div>
+                    <div class="stat-value" id="swaps">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Time Complexity</div>
+                    <div class="stat-value" style="font-size: 18px;" id="complexity">-</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Status</div>
+                    <div class="stat-value" style="font-size: 16px;" id="status">Ready</div>
+                </div>
+            </div>
+            <div class="algorithm-description" id="algorithmDescription">
+                Select an algorithm from the menu above to see its visualization and description.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================================
+        // COMPUTER GRAPHICS IMPLEMENTATION WITH OOP CONCEPTS
+        // ============================================================================
+
+        /**
+         * Base Algorithm Class - Demonstrates Inheritance and Encapsulation
+         * This is the parent class for all algorithms
+         */
+        class Algorithm {
+            constructor(name, complexity, description) {
+                // Encapsulation: Private properties
+                this._name = name;
+                this._complexity = complexity;
+                this._description = description;
+                this._comparisons = 0;
+                this._swaps = 0;
+            }
+
+            // Getter methods (Encapsulation)
+            get name() { return this._name; }
+            get complexity() { return this._complexity; }
+            get description() { return this._description; }
+            get comparisons() { return this._comparisons; }
+            get swaps() { return this._swaps; }
+
+            // Reset counters
+            reset() {
+                this._comparisons = 0;
+                this._swaps = 0;
+            }
+
+            // Abstract method - to be overridden by child classes
+            async visualize(array, visualizer) {
+                throw new Error("Method 'visualize' must be implemented by child classes");
+            }
+        }
+
+        /**
+         * Bubble Sort Algorithm - Inheritance from Algorithm
+         */
+        class BubbleSort extends Algorithm {
+            constructor() {
+                super(
+                    "Bubble Sort",
+                    "O(n²)",
+                    "A simple sorting algorithm that repeatedly steps through the list, compares adjacent elements and swaps them if they are in the wrong order. The pass through the list is repeated until the list is sorted."
+                );
+            }
+
+            async visualize(array, visualizer) {
+                const n = array.length;
+                let swapped;
+
+                for (let i = 0; i < n - 1; i++) {
+                    swapped = false;
+
+                    for (let j = 0; j < n - i - 1; j++) {
+                        // Highlight elements being compared
+                        visualizer.highlight([j, j + 1], 'comparing');
+                        await visualizer.delay();
+                        this._comparisons++;
+
+                        if (array[j].value > array[j + 1].value) {
+                            // Swap elements
+                            [array[j], array[j + 1]] = [array[j + 1], array[j]];
+                            this._swaps++;
+
+                            // Highlight swap
+                            visualizer.highlight([j, j + 1], 'swapping');
+                            await visualizer.delay();
+
+                            // Update canvas
+                            visualizer.draw(array);
+                            await visualizer.delay();
+                            swapped = true;
+                        }
+
+                        // Clear highlights
+                        visualizer.highlight([j, j + 1], 'normal');
+                    }
+
+                    // Mark sorted elements
+                    visualizer.highlight([n - i - 1], 'sorted');
+                    await visualizer.delay();
+
+                    if (!swapped) {
+                        // Array is sorted
+                        for (let k = 0; k <= n - i - 1; k++) {
+                            visualizer.highlight([k], 'sorted');
+                        }
+                        visualizer.draw(array);
+                        await visualizer.delay();
+                        break;
+                    }
+                }
+
+                // Mark all as sorted
+                visualizer.highlight(Array.from({length: n}, (_, i) => i), 'sorted');
+                visualizer.draw(array);
+            }
+        }
+
+        /**
+         * Selection Sort Algorithm - Inheritance from Algorithm
+         */
+        class SelectionSort extends Algorithm {
+            constructor() {
+                super(
+                    "Selection Sort",
+                    "O(n²)",
+                    "An in-place comparison sorting algorithm. It finds the minimum element from the unsorted part and puts it at the beginning. The algorithm maintains two subarrays: sorted and unsorted."
+                );
+            }
+
+            async visualize(array, visualizer) {
+                const n = array.length;
+
+                for (let i = 0; i < n - 1; i++) {
+                    let minIndex = i;
+
+                    // Mark current minimum
+                    visualizer.highlight([i], 'current');
+                    visualizer.highlight([minIndex], 'selecting');
+                    await visualizer.delay();
+
+                    for (let j = i + 1; j < n; j++) {
+                        // Highlight comparison
+                        visualizer.highlight([j], 'comparing');
+                        await visualizer.delay();
+                        this._comparisons++;
+
+                        if (array[j].value < array[minIndex].value) {
+                            // Clear old minimum
+                            visualizer.highlight([minIndex], 'normal');
+                            minIndex = j;
+                            // Mark new minimum
+                            visualizer.highlight([minIndex], 'selecting');
+                            await visualizer.delay();
+                        }
+
+                        // Clear comparison highlight
+                        visualizer.highlight([j], 'normal');
+                    }
+
+                    // Swap if needed
+                    if (minIndex !== i) {
+                        this._swaps++;
+                        [array[i], array[minIndex]] = [array[minIndex], array[i]];
+                        visualizer.highlight([i, minIndex], 'swapping');
+                        await visualizer.delay();
+                    }
+
+                    // Mark as sorted
+                    visualizer.highlight([i], 'sorted');
+                    visualizer.draw(array);
+                    await visualizer.delay();
+                    visualizer.highlight([i], 'normal');
+                }
+
+                // Mark last element as sorted
+                visualizer.highlight([n - 1], 'sorted');
+                visualizer.draw(array);
+
+                // Mark all as sorted
+                await visualizer.delay();
+                visualizer.highlight(Array.from({length: n}, (_, i) => i), 'sorted');
+                visualizer.draw(array);
+            }
+        }
+
+        /**
+         * Insertion Sort Algorithm - Inheritance from Algorithm
+         */
+        class InsertionSort extends Algorithm {
+            constructor() {
+                super(
+                    "Insertion Sort",
+                    "O(n²)",
+                    "A simple sorting algorithm that builds the sorted array one item at a time. It is much less efficient on large lists than more advanced algorithms, but it is very efficient for small data sets."
+                );
+            }
+
+            async visualize(array, visualizer) {
+                const n = array.length;
+
+                // Mark first element as sorted
+                visualizer.highlight([0], 'sorted');
+
+                for (let i = 1; i < n; i++) {
+                    const key = array[i];
+                    let j = i - 1;
+
+                    // Highlight current element
+                    visualizer.highlight([i], 'current');
+                    await visualizer.delay();
+
+                    while (j >= 0 && array[j].value > key.value) {
+                        this._comparisons++;
+                        
+                        // Highlight comparison
+                        visualizer.highlight([j, j + 1], 'comparing');
+                        await visualizer.delay();
+
+                        // Shift elements
+                        this._swaps++;
+                        array[j + 1] = array[j];
+                        visualizer.highlight([j + 1], 'swapping');
+                        visualizer.draw(array);
+                        await visualizer.delay();
+                        j--;
+                    }
+
+                    array[j + 1] = key;
+                    visualizer.draw(array);
+                    await visualizer.delay();
+
+                    // Mark as sorted
+                    visualizer.highlight([j + 1], 'sorted');
+                }
+
+                // Mark all as sorted
+                await visualizer.delay(200);
+                visualizer.highlight(Array.from({length: n}, (_, i) => i), 'sorted');
+                visualizer.draw(array);
+            }
+        }
+
+        /**
+         * Merge Sort Algorithm - Inheritance from Algorithm
+         */
+        class MergeSort extends Algorithm {
+            constructor() {
+                super(
+                    "Merge Sort",
+                    "O(n log n)",
+                    "A divide-and-conquer algorithm that divides the input array into two halves, recursively sorts them, and then merges the sorted halves. Very efficient for large datasets."
+                );
+            }
+
+            async merge(left, right, startIndex, visualizer) {
+                const result = [];
+                const originalIndices = [];
+                let i = 0, j = 0;
+
+                while (i < left.length && j < right.length) {
+                    this._comparisons++;
+                    visualizer.highlight([startIndex + i, startIndex + left.length + j], 'comparing');
+                    await visualizer.delay();
+
+                    if (left[i].value <= right[j].value) {
+                        result.push(left[i]);
+                        i++;
+                    } else {
+                        result.push(right[j]);
+                        j++;
+                    }
+                    this._swaps++;
+                }
+
+                while (i < left.length) {
+                    result.push(left[i]);
+                    originalIndices.push(startIndex + i);
+                    i++;
+                }
+
+                while (j < right.length) {
+                    result.push(right[j]);
+                    originalIndices.push(startIndex + left.length + j);
+                    j++;
+                }
+
+                return result;
+            }
+
+            async mergeSortHelper(array, start, end, visualizer) {
+                if (end - start <= 1) return array.slice(start, end);
+
+                const mid = Math.floor((start + end) / 2);
+
+                // Visualize split
+                visualizer.highlight(Array.from({length: end - start}, (_, i) => start + i), 'comparing');
+                await visualizer.delay(100);
+                visualizer.highlight([], 'normal');
+
+                const left = await this.mergeSortHelper(array, start, mid, visualizer);
+                const right = await this.mergeSortHelper(array, mid, end, visualizer);
+
+                const merged = await this.merge(left, right, start, visualizer);
+
+                // Update array
+                for (let i = 0; i < merged.length; i++) {
+                    array[start + i] = merged[i];
+                }
+
+                visualizer.draw(array);
+                await visualizer.delay(50);
+
+                return merged;
+            }
+
+            async visualize(array, visualizer) {
+                await this.mergeSortHelper(array, 0, array.length, visualizer);
+                
+                // Mark all as sorted
+                await visualizer.delay(200);
+                visualizer.highlight(Array.from({length: array.length}, (_, i) => i), 'sorted');
+                visualizer.draw(array);
+            }
+        }
+
+        /**
+         * Quick Sort Algorithm - Inheritance from Algorithm
+         */
+        class QuickSort extends Algorithm {
+            constructor() {
+                super(
+                    "Quick Sort",
+                    "O(n log n) avg",
+                    "A divide-and-conquer algorithm that picks a pivot element and partitions the array around the pivot. Very efficient for large datasets in practice."
+                );
+            }
+
+            async partition(array, low, high, visualizer) {
+                const pivot = array[high].value;
+                visualizer.highlight([high], 'current');
+                await visualizer.delay();
+
+                let i = low - 1;
+
+                for (let j = low; j < high; j++) {
+                    this._comparisons++;
+                    visualizer.highlight([j], 'comparing');
+                    await visualizer.delay();
+
+                    if (array[j].value < pivot) {
+                        i++;
+                        [array[i], array[j]] = [array[j], array[i]];
+                        this._swaps++;
+                        visualizer.highlight([i, j], 'swapping');
+                        visualizer.draw(array);
+                        await visualizer.delay();
+                    }
+
+                    visualizer.highlight([j], 'normal');
+                }
+
+                [array[i + 1], array[high]] = [array[high], array[i + 1]];
+                this._swaps++;
+                visualizer.highlight([i + 1, high], 'swapping');
+                visualizer.draw(array);
+                await visualizer.delay();
+
+                return i + 1;
+            }
+
+            async quickSortHelper(array, low, high, visualizer) {
+                if (low < high) {
+                    const pivotIndex = await this.partition(array, low, high, visualizer);
+
+                    await this.quickSortHelper(array, low, pivotIndex - 1, visualizer);
+                    await this.quickSortHelper(array, pivotIndex + 1, high, visualizer);
+
+                    // Mark pivot as sorted
+                    visualizer.highlight([pivotIndex], 'sorted');
+                    visualizer.draw(array);
+                    await visualizer.delay(50);
+                }
+
+                if (low === high) {
+                    visualizer.highlight([low], 'sorted');
+                    visualizer.draw(array);
+                    await visualizer.delay(50);
+                }
+            }
+
+            async visualize(array, visualizer) {
+                await this.quickSortHelper(array, 0, array.length - 1, visualizer);
+
+                // Mark all as sorted
+                await visualizer.delay(200);
+                visualizer.highlight(Array.from({length: array.length}, (_, i) => i), 'sorted');
+                visualizer.draw(array);
+            }
+        }
+
+        /**
+         * Linear Search Algorithm - Inheritance from Algorithm
+         */
+        class LinearSearch extends Algorithm {
+            constructor() {
+                super(
+                    "Linear Search",
+                    "O(n)",
+                    "A simple search algorithm that sequentially checks each element of the array until the target element is found or the array ends."
+                );
+            }
+
+            async visualize(array, target, visualizer) {
+                for (let i = 0; i < array.length; i++) {
+                    this._comparisons++;
+                    
+                    // Highlight current element
+                    visualizer.highlight([i], 'comparing');
+                    await visualizer.delay();
+
+                    if (array[i].value === target) {
+                        // Found!
+                        visualizer.highlight([i], 'found');
+                        visualizer.draw(array);
+                        await visualizer.delay(500);
+                        return i;
+                    }
+
+                    // Mark as checked
+                    visualizer.highlight([i], 'checked');
+                }
+
+                // Not found
+                visualizer.highlight(Array.from({length: array.length}, (_, i) => i), 'checked');
+                await visualizer.delay(500);
+                return -1;
+            }
+        }
+
+        /**
+         * Binary Search Algorithm - Inheritance from Algorithm
+         */
+        class BinarySearch extends Algorithm {
+            constructor() {
+                super(
+                    "Binary Search",
+                    "O(log n)",
+                    "A search algorithm that finds the position of a target value within a sorted array by repeatedly dividing the search interval in half."
+                );
+            }
+
+            async visualize(array, target, visualizer) {
+                // First, make sure array is sorted - sort the actual array for visualization
+                array.sort((a, b) => a.value - b.value);
+                visualizer.draw(array);
+                await visualizer.delay(500);
+                
+                let left = 0;
+                let right = array.length - 1;
+
+                while (left <= right) {
+                    const mid = Math.floor((left + right) / 2);
+
+                    this._comparisons++;
+                    
+                    // Highlight range being searched
+                    visualizer.highlight(
+                        Array.from({length: right - left + 1}, (_, i) => left + i),
+                        'comparing'
+                    );
+                    await visualizer.delay(200);
+                    
+                    visualizer.highlight([mid], 'current');
+                    await visualizer.delay();
+
+                    if (array[mid].value === target) {
+                        // Found!
+                        visualizer.highlight([mid], 'found');
+                        visualizer.draw(array);
+                        await visualizer.delay(500);
+                        return mid;
+                    } else if (array[mid].value < target) {
+                        // Search right half
+                        visualizer.highlight(
+                            Array.from({length: mid - left + 1}, (_, i) => left + i),
+                            'checked'
+                        );
+                        await visualizer.delay(100);
+                        left = mid + 1;
+                    } else {
+                        // Search left half
+                        visualizer.highlight(
+                            Array.from({length: right - mid + 1}, (_, i) => mid + i),
+                            'checked'
+                        );
+                        await visualizer.delay(100);
+                        right = mid - 1;
+                    }
+
+                    await visualizer.delay(100);
+                }
+
+                // Not found
+                await visualizer.delay(200);
+                visualizer.highlight([], 'checked');
+                return -1;
+            }
+        }
+
+        /**
+         * Graphics Engine - Handles all canvas rendering and visualizations
+         * This class encapsulates all graphics-related operations
+         */
+        class GraphicsEngine {
+            constructor(canvasId) {
+                this.canvas = document.getElementById(canvasId);
+                this.ctx = this.canvas.getContext('2d');
+                
+                // Graphics properties
+                this.canvasWidth = this.canvas.width;
+                this.canvasHeight = this.canvas.height;
+                
+                // Color scheme (Computer Graphics color palette)
+                this.colors = {
+                    normal: '#667eea',
+                    comparing: '#f093fb',
+                    swapping: '#ff6b6b',
+                    sorted: '#4ecdc4',
+                    current: '#ffe66d',
+                    selecting: '#ffa07a',
+                    checked: '#95a5a6',
+                    found: '#2ecc71',
+                    arrayBg: '#ecf0f1'
+                };
+            }
+
+            /**
+             * Clear the canvas - fundamental CG operation
+             */
+            clear() {
+                this.ctx.clearRect(0, 0, this.canvasWidth, this.canvasHeight);
+                
+                // Draw background gradient (Computer Graphics effect)
+                const gradient = this.ctx.createLinearGradient(0, 0, this.canvasWidth, this.canvasHeight);
+                gradient.addColorStop(0, '#f8f9fa');
+                gradient.addColorStop(1, this.colors.arrayBg);
+                this.ctx.fillStyle = gradient;
+                this.ctx.fillRect(0, 0, this.canvasWidth, this.canvasHeight);
+            }
+
+            /**
+             * Draw the array as bar chart - Core CG visualization
+             */
+            drawArray(array) {
+                this.clear();
+
+                const barWidth = this.canvasWidth / array.length;
+                const maxValue = Math.max(...array.map(item => item.value));
+
+                array.forEach((item, index) => {
+                    const barHeight = (item.value / maxValue) * (this.canvasHeight - 100);
+                    const x = index * barWidth;
+                    const y = this.canvasHeight - barHeight - 50;
+
+                    // Draw bar with gradient (Computer Graphics effect)
+                    const gradient = this.ctx.createLinearGradient(x, y, x, this.canvasHeight);
+                    gradient.addColorStop(0, item.color);
+                    gradient.addColorStop(1, this.darkenColor(item.color, 0.3));
+                    
+                    this.ctx.fillStyle = gradient;
+                    this.ctx.fillRect(x + 2, y, barWidth - 4, barHeight);
+
+                    // Add shadow effect (Computer Graphics)
+                    this.ctx.shadowColor = 'rgba(0, 0, 0, 0.2)';
+                    this.ctx.shadowBlur = 10;
+                    this.ctx.shadowOffsetX = 0;
+                    this.ctx.shadowOffsetY = 2;
+
+                    // Redraw for shadow
+                    this.ctx.fillRect(x + 2, y, barWidth - 4, barHeight);
+
+                    // Reset shadow
+                    this.ctx.shadowColor = 'transparent';
+
+                    // Draw value on top of bar
+                    this.ctx.fillStyle = '#2c3e50';
+                    this.ctx.font = `${Math.max(8, barWidth * 0.3)}px Arial`;
+                    this.ctx.textAlign = 'center';
+                    this.ctx.fillText(item.value, x + barWidth / 2, y - 5);
+
+                    // Reset text style
+                    this.ctx.shadowColor = 'transparent';
+                });
+            }
+
+            /**
+             * Darken color - Computer Graphics utility
+             */
+            darkenColor(color, factor) {
+                const hex = color.replace('#', '');
+                const r = parseInt(hex.substring(0, 2), 16);
+                const g = parseInt(hex.substring(2, 4), 16);
+                const b = parseInt(hex.substring(4, 6), 16);
+
+                return `rgb(${Math.floor(r * (1 - factor))}, ${Math.floor(g * (1 - factor))}, ${Math.floor(b * (1 - factor))})`;
+            }
+        }
+
+        /**
+         * Main Visualizer Class - Orchestrates everything
+         * Demonstrates: Composition, Encapsulation, Polymorphism
+         */
+        class Visualizer {
+            constructor() {
+                // Composition: Visualizer has-a GraphicsEngine
+                this.graphics = new GraphicsEngine('canvas');
+                
+                // Encapsulation: Private-like properties
+                this._arraySize = 25;
+                this._speed = 50;
+                this._currentAlgorithm = null;
+                this._isRunning = false;
+                this._isPaused = false;
+                this._usingCustomArray = false;
+                
+                // Polymorphism: Store different algorithm instances
+                this.algorithms = {
+                    'bubble': new BubbleSort(),
+                    'selection': new SelectionSort(),
+                    'insertion': new InsertionSort(),
+                    'merge': new MergeSort(),
+                    'quick': new QuickSort(),
+                    'linear': new LinearSearch(),
+                    'binary': new BinarySearch()
+                };
+
+                // Array to visualize
+                this.array = [];
+                
+                // Current highlighting
+                this.highlightedIndices = [];
+
+                // Initialize
+                this.generateNewArray();
+                this.updateUI();
+            }
+
+            // Getter methods (Encapsulation)
+            get arraySize() { return this._arraySize; }
+            get speed() { return this._speed; }
+            get currentAlgorithm() { return this._currentAlgorithm; }
+            get isRunning() { return this._isRunning; }
+
+            /**
+             * Generate random array - Computer Graphics initialization
+             */
+            generateNewArray() {
+                if (this._isRunning) return;
+
+                // If using custom array, don't regenerate
+                if (this._usingCustomArray) {
+                    this.draw();
+                    return;
+                }
+
+                this.array = [];
+                for (let i = 0; i < this._arraySize; i++) {
+                    this.array.push({
+                        value: Math.floor(Math.random() * 90) + 10,
+                        color: this.graphics.colors.normal
+                    });
+                }
+
+                this.draw();
+            }
+
+            /**
+             * Draw current state - Delegates to Graphics Engine
+             */
+            draw() {
+                this.graphics.drawArray(this.array);
+            }
+
+            /**
+             * Highlight indices with specific state - Core CG animation
+             */
+            highlight(indices, state) {
+                // Clear previous highlights (except sorted state)
+                this.array.forEach((item, index) => {
+                    if (item.color !== this.graphics.colors.sorted) {
+                        item.color = this.graphics.colors.normal;
+                    }
+                });
+
+                // Apply new highlights
+                indices.forEach(index => {
+                    if (index >= 0 && index < this.array.length) {
+                        this.array[index].color = this.graphics.colors[state] || this.graphics.colors.normal;
+                    }
+                });
+
+                this.highlightedIndices = indices;
+                this.graphics.drawArray(this.array);
+            }
+
+            /**
+             * Delay for animation - CG timing control
+             */
+            async delay(ms) {
+                if (this._isPaused) {
+                    await this.waitForResume();
+                }
+                return new Promise(resolve => setTimeout(resolve, ms || (150 - this._speed * 1.4)));
+            }
+
+            /**
+             * Wait for resume when paused
+             */
+            waitForResume() {
+                return new Promise(resolve => {
+                    const checkResume = setInterval(() => {
+                        if (!this._isPaused) {
+                            clearInterval(checkResume);
+                            resolve();
+                        }
+                    }, 100);
+                });
+            }
+
+            /**
+             * Set algorithm - Polymorphism in action
+             */
+            setAlgorithm(algorithmType) {
+                if (this._isRunning) {
+                    alert('Please stop the current visualization first!');
+                    return;
+                }
+
+                this._currentAlgorithm = algorithmType;
+                this.generateNewArray();
+                this.updateUI();
+                
+                // Update active menu item
+                document.querySelectorAll('.menu-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                event?.target?.classList?.add('active');
+            }
+
+            /**
+             * Set array size
+             */
+            setArraySize(size) {
+                if (this._isRunning) return;
+                this._arraySize = parseInt(size);
+                this.generateNewArray();
+            }
+
+            /**
+             * Set animation speed
+             */
+            setSpeed(speed) {
+                this._speed = parseInt(speed);
+            }
+
+            /**
+             * Start visualization - Main orchestrator
+             */
+            async startVisualization() {
+                if (this._isRunning) return;
+                if (!this._currentAlgorithm) {
+                    alert('Please select an algorithm first!');
+                    return;
+                }
+
+                this._isRunning = true;
+                this._isPaused = false;
+                this.updateUI();
+                this.updateStatus('Running');
+
+                const algorithm = this.algorithms[this._currentAlgorithm];
+                algorithm.reset();
+
+                try {
+                    if (this._currentAlgorithm === 'linear' || this._currentAlgorithm === 'binary') {
+                        const target = parseInt(document.getElementById('searchTarget').value);
+                        if (isNaN(target)) {
+                            alert('Please enter a valid target value for search!');
+                            this._isRunning = false;
+                            this.updateUI();
+                            return;
+                        }
+                        await algorithm.visualize(this.array, target, this);
+                    } else {
+                        await algorithm.visualize(this.array, this);
+                    }
+                } catch (error) {
+                    console.error('Visualization error:', error);
+                }
+
+                this._isRunning = false;
+                this._isPaused = false;
+                this.updateUI();
+                this.updateStats();
+                this.updateStatus('Completed');
+            }
+
+            /**
+             * Pause visualization
+             */
+            pauseVisualization() {
+                this._isPaused = !this._isPaused;
+                this.updateStatus(this._isPaused ? 'Paused' : 'Running');
+            }
+
+            /**
+             * Stop visualization
+             */
+            stopVisualization() {
+                this._isRunning = false;
+                this._isPaused = false;
+                this.generateNewArray();
+                this.updateStatus('Stopped');
+                this.updateUI();
+            }
+
+            /**
+             * Perform search
+             */
+            performSearch() {
+                if (!this._isRunning && (this._currentAlgorithm === 'linear' || this._currentAlgorithm === 'binary')) {
+                    this.startVisualization();
+                }
+            }
+
+            /**
+             * Update UI based on current state
+             */
+            updateUI() {
+                // Show/hide search input
+                const searchContainer = document.getElementById('searchContainer');
+                if (this._currentAlgorithm === 'linear' || this._currentAlgorithm === 'binary') {
+                    searchContainer.style.display = 'flex';
+                } else {
+                    searchContainer.style.display = 'none';
+                }
+
+                // Enable/disable buttons
+                const buttons = document.querySelectorAll('.control-button');
+                buttons.forEach(btn => {
+                    if (btn.textContent.includes('Generate')) {
+                        btn.disabled = this._isRunning;
+                    } else if (btn.textContent.includes('Start')) {
+                        btn.disabled = this._isRunning;
+                    }
+                });
+            }
+
+            /**
+             * Update status display
+             */
+            updateStatus(status) {
+                document.getElementById('status').textContent = status;
+            }
+
+            /**
+             * Update statistics display
+             */
+            updateStats() {
+                if (this._currentAlgorithm && this.algorithms[this._currentAlgorithm]) {
+                    const algorithm = this.algorithms[this._currentAlgorithm];
+                    document.getElementById('comparisons').textContent = algorithm.comparisons;
+                    document.getElementById('swaps').textContent = algorithm.swaps;
+                    document.getElementById('complexity').textContent = algorithm.complexity;
+                    document.getElementById('currentAlgorithm').textContent = `📊 ${algorithm.name}`;
+                    document.getElementById('algorithmDescription').textContent = algorithm.description;
+                }
+            }
+
+            /**
+             * Toggle custom array input panel
+             */
+            toggleCustomArray() {
+                const container = document.getElementById('customArrayContainer');
+                const btn = document.getElementById('toggleCustomBtn');
+                const sizeSlider = document.getElementById('sizeSlider');
+                
+                if (container.classList.contains('active')) {
+                    container.classList.remove('active');
+                    btn.textContent = '📝 Use Custom Array';
+                    this._usingCustomArray = false;
+                    sizeSlider.disabled = false;
+                    this.generateNewArray();
+                } else {
+                    container.classList.add('active');
+                    btn.textContent = '❌ Cancel Custom Array';
+                    this._usingCustomArray = true;
+                    sizeSlider.disabled = true;
+                }
+            }
+
+            /**
+             * Update custom input placeholder based on number of elements
+             */
+            updateCustomInput() {
+                const numElements = document.getElementById('numElements').value;
+                const arrayInput = document.getElementById('arrayElements');
+                const example = Array.from({length: numElements}, () => 
+                    Math.floor(Math.random() * 90) + 10
+                ).join(', ');
+                arrayInput.placeholder = `Enter ${numElements} numbers (e.g., ${example})`;
+            }
+
+            /**
+             * Validate custom input format
+             */
+            validateCustomInput() {
+                const input = document.getElementById('arrayElements').value;
+                const infoText = document.getElementById('customArrayInfo');
+                
+                if (!input.trim()) {
+                    infoText.textContent = '💡 Tip: Separate numbers with commas and spaces.';
+                    return true;
+                }
+                
+                // Check if input contains only numbers and commas
+                if (!/^[\d\s,]+$/.test(input)) {
+                    infoText.textContent = '❌ Error: Only numbers and commas allowed!';
+                    return false;
+                }
+                
+                const numbers = input.split(',').map(n => n.trim()).filter(n => n);
+                const numElements = parseInt(document.getElementById('numElements').value);
+                
+                if (numbers.length > numElements) {
+                    infoText.textContent = `⚠️ Warning: You entered ${numbers.length} numbers but specified ${numElements} elements.`;
+                    return false;
+                }
+                
+                if (numbers.length < numElements) {
+                    infoText.textContent = `💡 Entered ${numbers.length}/${numElements} elements.`;
+                    return true;
+                }
+                
+                infoText.textContent = '✅ Ready to apply!';
+                return true;
+            }
+
+            /**
+             * Apply custom array to visualization
+             */
+            applyCustomArray() {
+                if (this._isRunning) {
+                    alert('Please stop the visualization first!');
+                    return;
+                }
+
+                const input = document.getElementById('arrayElements').value.trim();
+                const numElements = parseInt(document.getElementById('numElements').value);
+                
+                if (!input) {
+                    alert('Please enter array elements!');
+                    return;
+                }
+
+                // Parse input
+                const numbers = input.split(',').map(n => parseInt(n.trim())).filter(n => !isNaN(n));
+                
+                if (numbers.length === 0) {
+                    alert('Invalid input! Please enter valid numbers.');
+                    return;
+                }
+
+                // Create array with proper structure
+                this.array = numbers.map(value => ({
+                    value: value,
+                    color: this.graphics.colors.normal
+                }));
+
+                this._usingCustomArray = true;
+                this._arraySize = this.array.length;
+                document.getElementById('sizeSlider').value = this.array.length;
+                
+                this.draw();
+                document.getElementById('customArrayInfo').textContent = 
+                    `✅ Array applied successfully! ${this.array.length} elements loaded.`;
+            }
+
+            /**
+             * Clear custom array input
+             */
+            clearCustomArray() {
+                if (this._isRunning) {
+                    alert('Please stop the visualization first!');
+                    return;
+                }
+
+                document.getElementById('arrayElements').value = '';
+                document.getElementById('customArrayInfo').textContent = 
+                    '💡 Tip: Separate numbers with commas and spaces.';
+                
+                this._usingCustomArray = false;
+                this.generateNewArray();
+            }
+        }
+
+        // Initialize the visualizer when page loads
+        let visualizer;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            visualizer = new Visualizer();
+        });
+    </script>
+</body>
+</html>
